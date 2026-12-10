@@ -1,3 +1,6 @@
+## IN PROGRESS
+* Allow reminder fee notice method `None` without notice template, require `noticeFormat`, bump interface `feesfines` to 19.2 (MODFEE-457)
+
 ## 19.4.0 2026-04-14
 * Sensitive data in logs cleanup (MODFEE-404)
 * Make simple fee/fine ETs private (MODFQMMGR-1095)
