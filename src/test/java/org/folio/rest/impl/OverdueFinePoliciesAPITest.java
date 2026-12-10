@@ -1,6 +1,7 @@
 package org.folio.rest.impl;
 
 import static com.jayway.jsonpath.matchers.JsonPathMatchers.hasJsonPath;
+import static com.jayway.jsonpath.matchers.JsonPathMatchers.hasNoJsonPath;
 import static org.folio.rest.RestVerticle.OKAPI_HEADER_TENANT;
 import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.CoreMatchers.is;
@@ -251,7 +252,7 @@ public class OverdueFinePoliciesAPITest extends ApiTests {
           is(OverdueFinePoliciesAPI.MISSING_REMINDER_TEMPLATE_MESSAGE)),
         hasJsonPath("errors[0].parameters[0].key",
           is("reminderFeesPolicy.reminderSchedule[1].noticeTemplateId")),
-        hasJsonPath("errors[0].parameters[0].value", is(noticeFormat))
+        hasNoJsonPath("errors[0].parameters[0].value")
       )));
   }
 
@@ -286,6 +287,15 @@ public class OverdueFinePoliciesAPITest extends ApiTests {
     put(entity.getString("id"), entity.encodePrettily())
       .then()
       .statusCode(HttpStatus.SC_NO_CONTENT);
+
+    get(entity.getString("id"))
+      .then()
+      .statusCode(HttpStatus.SC_OK)
+      .contentType(ContentType.JSON)
+      .body(allOf(List.of(
+        hasJsonPath("reminderFeesPolicy.reminderSchedule[0].noticeFormat", is("None")),
+        hasNoJsonPath("reminderFeesPolicy.reminderSchedule[0].noticeTemplateId")
+      )));
   }
 
   @Test
@@ -333,11 +343,21 @@ public class OverdueFinePoliciesAPITest extends ApiTests {
       .then()
       .statusCode(HttpStatus.SC_CREATED);
 
-    entity.put("reminderFeesPolicy", reminderFeesPolicy(reminder("Print", randomId())));
+    String templateId = randomId();
+    entity.put("reminderFeesPolicy", reminderFeesPolicy(reminder("Print", templateId)));
 
     put(entity.getString("id"), entity.encodePrettily())
       .then()
       .statusCode(HttpStatus.SC_NO_CONTENT);
+
+    get(entity.getString("id"))
+      .then()
+      .statusCode(HttpStatus.SC_OK)
+      .contentType(ContentType.JSON)
+      .body(allOf(List.of(
+        hasJsonPath("reminderFeesPolicy.reminderSchedule[0].noticeFormat", is("Print")),
+        hasJsonPath("reminderFeesPolicy.reminderSchedule[0].noticeTemplateId", is(templateId))
+      )));
   }
 
   @ParameterizedTest
@@ -360,7 +380,7 @@ public class OverdueFinePoliciesAPITest extends ApiTests {
           is(OverdueFinePoliciesAPI.MISSING_REMINDER_TEMPLATE_MESSAGE)),
         hasJsonPath("errors[0].parameters[0].key",
           is("reminderFeesPolicy.reminderSchedule[0].noticeTemplateId")),
-        hasJsonPath("errors[0].parameters[0].value", is(noticeFormat))
+        hasNoJsonPath("errors[0].parameters[0].value")
       )));
   }
 
@@ -386,6 +406,10 @@ public class OverdueFinePoliciesAPITest extends ApiTests {
 
   private Response post(String body) {
     return client.post(REST_PATH, body);
+  }
+
+  private Response get(String id) {
+    return client.get(REST_PATH + "/" + id);
   }
 
   private Response put(String id, String body) {

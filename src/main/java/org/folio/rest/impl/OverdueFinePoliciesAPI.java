@@ -138,8 +138,7 @@ public class OverdueFinePoliciesAPI implements OverdueFinesPolicies {
     return IntStream.range(0, reminderSchedule.size())
       .filter(i -> requiresTemplateButHasNone(reminderSchedule.get(i)))
       .mapToObj(i -> createError(MISSING_REMINDER_TEMPLATE_MESSAGE,
-        "reminderFeesPolicy.reminderSchedule[" + i + "].noticeTemplateId",
-        reminderSchedule.get(i).getNoticeFormat().value()))
+        "reminderFeesPolicy.reminderSchedule[" + i + "].noticeTemplateId", null))
       .findFirst();
   }
 
