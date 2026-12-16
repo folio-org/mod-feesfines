@@ -124,14 +124,14 @@
       },
       {
         "name": "KAFKA_PORT",
-        "value": null,
+        "value": "9092",
         "description": "Kafka broker port used by folio-kafka-wrapper",
         "type": "KAFKA",
         "essential": true
       },
       {
         "name": "REPLICATION_FACTOR",
-        "value": null,
+        "value": "1",
         "description": "Replication factor for Kafka topics created during tenant initialization",
         "type": "KAFKA",
         "essential": true
