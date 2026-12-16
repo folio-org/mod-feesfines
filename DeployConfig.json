@@ -5,7 +5,7 @@
     "resources": [
       {
         "name": "cpu",
-        "value": "128",
+        "value": "64",
         "description": "CPU request/limit for container"
       },
       {
@@ -22,18 +22,13 @@
     "java": [
       {
         "name": "xmx",
-        "value": "512m",
+        "value": "768m",
         "description": "Maximum Java heap size"
       },
       {
         "name": "MaxMetaspaceSize",
-        "value": "256m",
+        "value": "128m",
         "description": "Maximum Java metaspace size"
-      },
-      {
-        "name": "MetaspaceSize",
-        "value": "192m",
-        "description": "Initial Java metaspace size"
       }
     ],
     "deployment": {
@@ -106,7 +101,6 @@
         "type": "DB",
         "essential": true
       },
-
       {
         "name": "ENV",
         "value": "folio",
@@ -121,7 +115,6 @@
         "type": "CONFIG",
         "essential": true
       },
-
       {
         "name": "KAFKA_HOST",
         "value": null,
@@ -145,7 +138,6 @@
       }
     ]
   },
-
   "sidecarDefaults": {
     "resources": [
       {
@@ -155,21 +147,16 @@
       },
       {
         "name": "memory",
-        "value": "1500",
+        "value": "1024",
         "description": "Memory hard limit for container"
       },
       {
         "name": "memoryReservation",
-        "value": "768",
+        "value": "512",
         "description": "Memory reservation for container"
       }
     ],
     "java": [
-      {
-        "name": "xms",
-        "value": "128m",
-        "description": "Initial Java heap size"
-      },
       {
         "name": "xmx",
         "value": "256m",
@@ -177,7 +164,7 @@
       },
       {
         "name": "MaxMetaspaceSize",
-        "value": "128m",
+        "value": "96m",
         "description": "Maximum Java metaspace size"
       }
     ],
