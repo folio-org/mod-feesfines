@@ -5,8 +5,10 @@ import static org.folio.rest.jaxrs.resource.OverdueFinesPolicies.PostOverdueFine
 import static org.folio.rest.utils.ErrorHelper.createError;
 import static org.folio.rest.utils.ErrorHelper.uniqueNameConstraintViolated;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 import javax.ws.rs.core.Response;
 
@@ -14,13 +16,17 @@ import io.vertx.core.AsyncResult;
 import io.vertx.core.Context;
 import io.vertx.core.Handler;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.ImmutablePair;
 import org.folio.rest.annotations.Validate;
 import org.folio.rest.domain.MonetaryValue;
+import org.folio.rest.jaxrs.model.Errors;
 import org.folio.rest.jaxrs.model.OverdueFine;
 import org.folio.rest.jaxrs.model.OverdueFinePolicies;
 import org.folio.rest.jaxrs.model.OverdueFinePolicy;
 import org.folio.rest.jaxrs.model.OverdueFinesPoliciesGetOrder;
+import org.folio.rest.jaxrs.model.ReminderFeesPolicy;
+import org.folio.rest.jaxrs.model.ReminderSchedule;
 import org.folio.rest.jaxrs.resource.OverdueFinesPolicies;
 import org.folio.rest.persist.PgUtil;
 
@@ -30,6 +36,8 @@ public class OverdueFinePoliciesAPI implements OverdueFinesPolicies {
   private static final String DUPLICATE_NAME_MESSAGE =
     "The Overdue fine policy name entered already exists. Please enter a different name.";
   private static final String NEGATIVE_QUANTITY_MESSAGE = "Quantity must not be negative.";
+  static final String MISSING_REMINDER_TEMPLATE_MESSAGE =
+    "Notice template is required unless notice method is None.";
 
   @Validate
   @Override
@@ -51,6 +59,13 @@ public class OverdueFinePoliciesAPI implements OverdueFinesPolicies {
       asyncResultHandler.handle(
         succeededFuture(respond422WithApplicationJson(createError(
           NEGATIVE_QUANTITY_MESSAGE, errorInformation.getLeft(), errorInformation.getRight()))));
+      return;
+    }
+
+    Optional<Errors> reminderTemplateErrors = validateReminderTemplates(entity);
+    if (reminderTemplateErrors.isPresent()) {
+      asyncResultHandler.handle(
+        succeededFuture(respond422WithApplicationJson(reminderTemplateErrors.get())));
       return;
     }
 
@@ -100,8 +115,36 @@ public class OverdueFinePoliciesAPI implements OverdueFinesPolicies {
       return;
     }
 
+    Optional<Errors> reminderTemplateErrors = validateReminderTemplates(entity);
+    if (reminderTemplateErrors.isPresent()) {
+      asyncResultHandler.handle(
+        succeededFuture(respond422WithApplicationJson(reminderTemplateErrors.get())));
+      return;
+    }
+
     PgUtil.put(TABLE_NAME, entity, overdueFinePolicyId, okapiHeaders, vertxContext,
       PutOverdueFinesPoliciesByOverdueFinePolicyIdResponse.class, asyncResultHandler);
+  }
+
+  /**
+   * A reminder with notice method None sends no notice and needs no template.
+   * All other notice methods still require a template.
+   */
+  private Optional<Errors> validateReminderTemplates(OverdueFinePolicy entity) {
+    List<ReminderSchedule> reminderSchedule = Optional.ofNullable(entity.getReminderFeesPolicy())
+      .map(ReminderFeesPolicy::getReminderSchedule)
+      .orElse(List.of());
+
+    return IntStream.range(0, reminderSchedule.size())
+      .filter(i -> requiresTemplateButHasNone(reminderSchedule.get(i)))
+      .mapToObj(i -> createError(MISSING_REMINDER_TEMPLATE_MESSAGE,
+        "reminderFeesPolicy.reminderSchedule[" + i + "].noticeTemplateId", null))
+      .findFirst();
+  }
+
+  private boolean requiresTemplateButHasNone(ReminderSchedule reminder) {
+    return reminder.getNoticeFormat() != ReminderSchedule.NoticeFormat.NONE
+      && StringUtils.isBlank(reminder.getNoticeTemplateId());
   }
 
   private boolean containsNegativeQuantity(OverdueFinePolicy entity) {

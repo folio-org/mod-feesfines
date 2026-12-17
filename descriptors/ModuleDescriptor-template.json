@@ -62,7 +62,7 @@
   "provides":[
     {
       "id":"feesfines",
-      "version": "19.1",
+      "version": "19.2",
       "handlers":[
         {
           "methods":[

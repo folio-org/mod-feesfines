@@ -59,7 +59,7 @@
             ]
           },
           "noticeTemplateId": {
-            "description": "Id of reminder notice template",
+            "description": "Id of reminder notice template, required unless noticeFormat is None",
             "$ref": "raml-util/schemas/uuid.schema"
           },
           "blockTemplateId": {
@@ -68,7 +68,7 @@
           }
         },
         "additionalProperties": false,
-        "required": ["interval", "timeUnitId", "reminderFee", "noticeMethodId", "noticeTemplateId"]
+        "required": ["interval", "timeUnitId", "reminderFee", "noticeFormat"]
       }
     }
   },
